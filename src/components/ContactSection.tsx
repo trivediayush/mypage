@@ -1,191 +1,309 @@
-import { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Mail, Phone } from 'lucide-react';
-import { builtPlatforms, profile } from '../data/portfolio';
-import { Reveal, SectionHeading } from './MotionPrimitives';
+import { useEffect, useState, type FormEvent } from 'react';
+import { motion } from 'motion/react';
+import { ArrowUpRight, Check, Copy, Mail, Phone, Send } from 'lucide-react';
+import { profile, serviceScopes } from '../data/portfolio';
+import {
+  buildMailtoUrl,
+  formatBriefText,
+  validateContactDraft,
+  type ContactDraft,
+} from '../utils/portfolioLogic';
 
-export function ContactSection() {
-  const [copied, setCopied] = useState(false);
+interface ContactSectionProps {
+  prefilledScope: string;
+}
+
+const SCOPE_OPTIONS = [
+  ...serviceScopes.map((s) => s.name),
+  'Full-time Role / Team Opportunity',
+  'General Engineering Inquiry',
+];
+
+export function ContactSection({ prefilledScope }: ContactSectionProps) {
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedBrief, setCopiedBrief] = useState(false);
+  const [draft, setDraft] = useState<ContactDraft>({
+    name: '',
+    email: '',
+    scope: SCOPE_OPTIONS[0],
+    message: '',
+  });
+  const [errors, setErrors] = useState<Partial<Record<keyof ContactDraft, string>>>({});
+  const [submittedDraft, setSubmittedDraft] = useState<ContactDraft | null>(null);
+
+  useEffect(() => {
+    if (prefilledScope) {
+      setDraft((prev) => ({ ...prev, scope: prefilledScope }));
+      setSubmittedDraft(null);
+    }
+  }, [prefilledScope]);
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
-      // Fallback when clipboard permissions are restricted
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      setCopiedEmail(false);
     }
   };
 
+  const handleCopyBrief = async () => {
+    if (!submittedDraft) return;
+    try {
+      await navigator.clipboard.writeText(formatBriefText(submittedDraft));
+      setCopiedBrief(true);
+      window.setTimeout(() => setCopiedBrief(false), 2000);
+    } catch {
+      setCopiedBrief(false);
+    }
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const validation = validateContactDraft(draft);
+    if (!validation.valid) {
+      setErrors(validation.errors);
+      setSubmittedDraft(null);
+      return;
+    }
+    setErrors({});
+    setSubmittedDraft({ ...draft });
+  };
+
   return (
-    <>
-      <section
-        id="contact"
-        aria-labelledby="contact-heading"
-        className="scroll-mt-20 border-t border-slate-200/80 bg-[#F1F5F9]/70 py-20 lg:py-24 dark:border-slate-800/80 dark:bg-[#0C121E]"
-      >
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <Reveal>
-            <SectionHeading
-              id="contact-heading"
-              index="06"
-              title="Contact"
-              subtitle="Direct channels for DevOps, Platform Engineering, and Site Reliability Engineering roles."
-            />
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 dark:border-slate-800 dark:bg-[#101726] lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7">
-              <p className="text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
-                Direct Channels
+    <section
+      id="contact"
+      className="relative overflow-hidden bg-gradient-to-br from-[#FF4D2E] via-[#E11D62] to-[#9F1239] py-24 text-white md:py-32 stripe-angle-top"
+    >
+      <div className="mx-auto max-w-[1200px] px-6 md:px-10">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between lg:col-span-5"
+          >
+            <div>
+              <p className="font-mono text-xs font-semibold text-white/85">
+                Get in touch · atrivedi.online
               </p>
-              <h3 className="mt-2 font-editorial text-2xl font-medium tracking-tight text-[#0B1220] sm:text-3xl dark:text-[#F8FAFC]">
-                Start an engineering conversation.
-              </h3>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
-                Reach out directly via email or phone for full-time DevOps, Platform, or SRE opportunities and technical interviews. For independent consulting or AWS hosting work, see{' '}
-                <a
-                  href="#freelance"
-                  className="font-medium text-[#0F766E] underline decoration-[#0F766E]/40 underline-offset-4 transition-colors hover:text-[#115E59] dark:text-[#14B8A6] dark:decoration-[#14B8A6]/40 dark:hover:text-[#2DD4BF]"
-                >
-                  Freelance &amp; Consulting Scopes
-                </a>
-                .
+              <h2 className="mt-3 font-display text-[clamp(2.25rem,4.5vw,3.6rem)] font-extrabold leading-[1.0] tracking-[-0.03em] text-white">
+                Open to roles &amp; reviews.
+              </h2>
+              <p className="mt-5 max-w-[38ch] text-base leading-relaxed text-white/90">
+                Available for DevOps and Platform Engineering roles, infrastructure reviews, and focused delivery automation work.
               </p>
+            </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-10 space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${profile.email}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                  className="inline-flex items-center gap-2 font-mono text-sm font-semibold text-white hover:underline"
                 >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>{profile.email}</span>
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {profile.email}
                 </a>
-
                 <button
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-[#0B1220] whitespace-nowrap transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-[#151E31] dark:text-slate-200 dark:hover:bg-[#1C2840]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#161114] px-3 py-1.5 text-xs font-semibold text-white transition-transform hover:scale-[1.03]"
                 >
-                  {copied ? (
+                  {copiedEmail ? (
                     <>
-                      <Check className="h-4 w-4 text-[#0F766E] dark:text-[#14B8A6]" aria-hidden="true" />
-                      <span>Copied</span>
+                      <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
+                      Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-                      <span>Copy email</span>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      Copy
                     </>
                   )}
                 </button>
               </div>
-            </div>
 
-            <div className="space-y-5 border-t border-slate-200/80 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 dark:border-slate-800/80">
-              <div>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Phone</p>
+              <a
+                href={`tel:${profile.telHref}`}
+                className="inline-flex items-center gap-2 font-mono text-sm font-semibold text-white/95 hover:underline tabular-nums"
+              >
+                <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {profile.tel}
+              </a>
+
+              <div className="flex flex-wrap items-center gap-5 border-t border-white/25 pt-4 text-sm font-semibold text-white">
                 <a
-                  href={`tel:${profile.telHref}`}
-                  className="mt-1 inline-flex items-center gap-2 font-mono text-sm font-medium text-[#0B1220] tabular-nums transition-colors hover:text-[#1D4ED8] dark:text-slate-200 dark:hover:text-[#60A5FA]"
+                  href={profile.links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:underline"
                 >
-                  <Phone className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                  <span>{profile.tel}</span>
+                  LinkedIn
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={profile.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:underline"
+                >
+                  GitHub
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={profile.links.medium}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:underline"
+                >
+                  Medium
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
-
-              <div>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Profiles</p>
-                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-                  <a
-                    href={profile.links.linkedin}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1 text-[#0B1220] transition-colors hover:text-[#1D4ED8] dark:text-slate-200 dark:hover:text-[#60A5FA]"
-                  >
-                    <span>LinkedIn</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={profile.links.github}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1 text-[#0B1220] transition-colors hover:text-[#1D4ED8] dark:text-slate-200 dark:hover:text-[#60A5FA]"
-                  >
-                    <span>GitHub</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={profile.links.medium}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1 text-[#0B1220] transition-colors hover:text-[#1D4ED8] dark:text-slate-200 dark:hover:text-[#60A5FA]"
-                  >
-                    <span>Medium</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Platforms Built
-                </p>
-                <div className="mt-2 flex flex-col gap-1.5 text-sm font-medium">
-                  {builtPlatforms.map((platform) => (
-                    <a
-                      key={platform.id}
-                      href={platform.url}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1.5 text-[#0F766E] transition-colors hover:text-[#115E59] dark:text-[#14B8A6] dark:hover:text-[#2DD4BF]"
-                    >
-                      <span className="font-mono text-xs">{platform.displayUrl}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  ))}
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </motion.div>
 
-      <footer className="border-t border-slate-200 bg-[#F8FAFC] py-8 dark:border-slate-800 dark:bg-[#080C14]">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 text-xs text-slate-500 sm:flex-row sm:items-center lg:px-8 dark:text-slate-400">
-          <p>
-            © {new Date().getFullYear()} {profile.name}. {profile.role}.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <a
-              href="https://devops.atrivedi.online/"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="transition-colors hover:text-[#0B1220] dark:hover:text-slate-200"
-            >
-              devops.atrivedi.online
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href="https://practice.atrivedi.online/"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="transition-colors hover:text-[#0B1220] dark:hover:text-slate-200"
-            >
-              practice.atrivedi.online
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href="#top"
-              className="transition-colors hover:text-[#0B1220] dark:hover:text-slate-200"
-            >
-              Back to top
-            </a>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-2xl bg-[#161114] p-6 text-white shadow-2xl md:p-8 lg:col-span-7"
+          >
+            <h3 className="font-display text-2xl font-bold tracking-tight text-white">
+              Send a message
+            </h3>
+            <p className="mt-1 text-sm text-[#CFC2C8]">
+              Draft a note below to open in your email client or copy as text.
+            </p>
+
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-white/85">
+                    Your name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    value={draft.name}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
+                    placeholder="Priya Mehta"
+                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                  />
+                  {errors.name && (
+                    <p className="mt-1 text-xs font-medium text-[#FCD34D]">{errors.name}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="contact-email" className="block text-xs font-semibold text-white/85">
+                    Email address
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    value={draft.email}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, email: event.target.value }))}
+                    placeholder="priya@company.com"
+                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                  />
+                  {errors.email && (
+                    <p className="mt-1 text-xs font-medium text-[#FCD34D]">{errors.email}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="contact-scope" className="block text-xs font-semibold text-white/85">
+                  Subject
+                </label>
+                <select
+                  id="contact-scope"
+                  value={draft.scope}
+                  onChange={(event) => setDraft((prev) => ({ ...prev, scope: event.target.value }))}
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#241B20] px-3.5 py-2.5 text-sm text-white focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                >
+                  {SCOPE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className="block text-xs font-semibold text-white/85">
+                  Context
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  value={draft.message}
+                  onChange={(event) => setDraft((prev) => ({ ...prev, message: event.target.value }))}
+                  placeholder="Share a quick note about your cloud setup, timeline, or role..."
+                  className="mt-1.5 w-full resize-none rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                />
+                {errors.message && (
+                  <p className="mt-1 text-xs font-medium text-[#FCD34D]">{errors.message}</p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-5 py-3 text-sm font-bold text-[#120E11] transition-all duration-150 hover:bg-[#34D399] hover:-translate-y-0.5 active:translate-y-0"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                Preview message
+              </button>
+            </form>
+
+            {submittedDraft && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-6 rounded-xl border border-[#10B981]/50 bg-[#10B981]/12 p-4"
+              >
+                <p className="text-sm font-bold text-[#6EE7B7]">
+                  Message ready for {submittedDraft.name}
+                </p>
+                <p className="mt-1 font-mono text-xs text-white/85 whitespace-pre-line">
+                  {formatBriefText(submittedDraft)}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <a
+                    href={buildMailtoUrl(profile.email, submittedDraft)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#161114] transition-transform hover:scale-[1.02]"
+                  >
+                    Open in email app
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyBrief}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3.5 py-2 text-xs font-semibold text-white hover:border-white"
+                  >
+                    {copiedBrief ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
+                        Copied message
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        Copy text
+                      </>
+                    )}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </motion.div>
         </div>
-      </footer>
-    </>
+      </div>
+    </section>
   );
 }
