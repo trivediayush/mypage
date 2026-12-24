@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { navLinks, profile } from '../data/portfolio';
+import { MagneticFrame } from './MotionChoreography';
+import { BrandMark } from './BrandMark';
 
 export function Navbar() {
   const [activeId, setActiveId] = useState<string>('');
@@ -44,8 +46,8 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-40 transition-colors duration-200 ${
         scrolled
-          ? 'bg-[var(--canvas)]/92 backdrop-blur-md border-b border-[var(--line)]'
-          : 'bg-[var(--canvas)]/75 backdrop-blur-sm border-b border-transparent'
+          ? 'bg-[var(--canvas)]/96 border-b border-[var(--line)] shadow-[0_12px_32px_-24px_rgba(42,16,30,0.35)]'
+          : 'bg-[var(--canvas)]/92 border-b border-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-4 md:px-10">
@@ -54,13 +56,7 @@ export function Navbar() {
           href="#top"
           className="group inline-flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-[var(--ink)] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--coral)] rounded-md"
         >
-          <img
-            src="/favicon.svg?v=2"
-            alt=""
-            width="28"
-            height="28"
-            className="h-7 w-7 rounded-lg shadow-[0_6px_16px_-6px_rgba(217,27,92,0.55)] transition-transform duration-150 group-hover:scale-105 group-hover:-rotate-3"
-          />
+          <BrandMark size={30} />
           <span>{profile.name}</span>
         </a>
 
@@ -94,13 +90,15 @@ export function Navbar() {
 
         {/* Zone 3: 1 primary action */}
         <div className="flex items-center gap-3 shrink-0">
-          <a
-            href="#contact"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink)] px-4 py-2 text-xs font-semibold text-[var(--surface)] whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[var(--coral)] hover:text-white hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--coral)]"
-          >
-            Contact
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <MagneticFrame className="hidden sm:inline-block" strength={0.2}>
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink)] px-4 py-2 text-xs font-semibold text-[var(--surface)] whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[var(--coral)] hover:text-white active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--coral)]"
+            >
+              Contact
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </MagneticFrame>
 
           <button
             type="button"

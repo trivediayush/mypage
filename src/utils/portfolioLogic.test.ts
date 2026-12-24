@@ -62,8 +62,8 @@ test('contact draft validator rejects incomplete inputs and builds mailto URL wh
     message: 'We need help automating our Azure Kubernetes release pipeline.',
   };
   assert.equal(validateContactDraft(validDraft).valid, true);
-  const mailto = buildMailtoUrl('ayushtrivedi11jan@gmail.com', validDraft);
-  assert.ok(mailto.startsWith('mailto:ayushtrivedi11jan@gmail.com?subject='));
+  const mailto = buildMailtoUrl('ayushtrivedi890@gmail.com', validDraft);
+  assert.ok(mailto.startsWith('mailto:ayushtrivedi890@gmail.com?subject='));
   assert.ok(mailto.includes('Riya%20Sharma'));
   assert.ok(formatBriefText(validDraft).includes('Scope: CI/CD & Delivery Automation'));
 });

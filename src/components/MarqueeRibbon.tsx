@@ -5,7 +5,7 @@ export function MarqueeRibbon() {
   return (
     <div
       aria-hidden="true"
-      className="relative overflow-hidden bg-[#161114] py-4 text-[#FAF5F2] select-none"
+      className="relative overflow-hidden border-y border-[#FFC670]/15 bg-[#21131B] py-4 text-[#FAF5F2] select-none"
     >
       <div className="flex w-max animate-marquee items-center gap-10">
         {loop.map((item, idx) => (
@@ -21,7 +21,7 @@ export function MarqueeRibbon() {
                     ? 'bg-[#F59E0B]'
                     : idx % 4 === 2
                       ? 'bg-[#D91B5C]'
-                      : 'bg-[#10B981]'
+                      : 'bg-[#FFC978]'
               }`}
             />
           </div>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import { articles, profile } from '../data/portfolio';
 import { formatInlineMetadata } from '../utils/portfolioLogic';
+import { KineticReveal } from './MotionChoreography';
 
 export function WritingSection() {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -18,9 +19,11 @@ export function WritingSection() {
             <p className="font-mono text-xs font-semibold text-[var(--crimson)]">
               Notes &amp; Articles
             </p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,4vw,3.1rem)] font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
-              Writing on Medium.
-            </h2>
+            <KineticReveal>
+              <h2 className="mt-2 font-display text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-[1.03] tracking-[-0.03em] text-[var(--ink)]">
+                Writing on Medium.
+              </h2>
+            </KineticReveal>
           </div>
 
           <a
@@ -38,19 +41,29 @@ export function WritingSection() {
           {articles.map((article, index) => {
             const isOpen = openId === article.id;
             return (
-              <div key={article.id} className="group">
-                <div className="grid grid-cols-1 gap-4 py-6 md:grid-cols-12 md:items-center md:gap-6">
-                  <div className="md:col-span-2">
-                    <span className="font-mono text-xs font-semibold text-[var(--ink-muted)] tabular-nums">
-                      0{index + 1}. {article.date}
+              <div
+                key={article.id}
+                className="group relative transition-colors hover:bg-[var(--canvas)]/60"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-center scale-y-0 bg-gradient-to-b from-[#FF4D2E] via-[#F59E0B] to-[#D91B5C] transition-transform duration-200 group-hover:scale-y-100"
+                />
+                <div className="grid grid-cols-1 gap-4 py-8 md:grid-cols-12 md:items-center md:gap-6 md:px-4">
+                  <div className="flex items-baseline gap-3 md:col-span-2 md:flex-col md:gap-1">
+                    <span className="ghost-numeral select-none font-display text-5xl font-extrabold leading-none tracking-[-0.06em]">
+                      0{index + 1}
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-[var(--ink-muted)] tabular-nums">
+                      {article.date}
                     </span>
                   </div>
 
                   <div className="md:col-span-7">
-                    <p className="text-xs font-medium text-[var(--ink-muted)]">
+                    <p className="font-mono text-[11px] font-medium text-[var(--ink-muted)]">
                       {formatInlineMetadata([article.topic, article.readTime])}
                     </p>
-                    <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--coral)] md:text-2xl">
+                    <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--coral)] md:text-2xl">
                       {article.title}
                     </h3>
                     <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
@@ -58,7 +71,7 @@ export function WritingSection() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 md:col-span-3 md:justify-end">
+                  <div className="flex flex-wrap items-center gap-4 md:col-span-3 md:justify-end">
                     <button
                       type="button"
                       onClick={() => setOpenId(isOpen ? null : article.id)}
@@ -78,7 +91,7 @@ export function WritingSection() {
                       href={article.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] transition-all duration-150 hover:border-[var(--coral)] hover:bg-[var(--coral)] hover:text-white whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1 border border-[var(--line)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition-colors duration-150 hover:border-[var(--coral)] hover:bg-[var(--coral)] hover:text-white whitespace-nowrap shrink-0"
                     >
                       Read
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -95,11 +108,11 @@ export function WritingSection() {
                       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden"
                     >
-                      <ul className="grid grid-cols-1 gap-3 pb-6 md:grid-cols-3 md:pl-[16.66%]">
+                      <ul className="grid grid-cols-1 divide-y divide-[var(--line)] border-t border-[var(--line)] md:grid-cols-3 md:divide-x md:divide-y-0">
                         {article.takeaways.map((point) => (
                           <li
                             key={point}
-                            className="flex items-start gap-2 rounded-xl bg-[var(--canvas)] p-3.5 text-xs leading-relaxed text-[var(--ink)]"
+                            className="flex items-start gap-2.5 bg-[var(--canvas)] p-5 text-xs leading-relaxed text-[var(--ink)]"
                           >
                             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--emerald)]" aria-hidden="true" />
                             <span>{point}</span>

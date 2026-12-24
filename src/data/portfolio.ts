@@ -137,9 +137,7 @@ export const profile = {
   name: 'Ayush Trivedi',
   role: 'DevOps & Platform Engineer',
   location: 'India',
-  tel: '+91-7987788900',
-  telHref: '+917987788900',
-  email: 'ayushtrivedi11jan@gmail.com',
+  email: 'ayushtrivedi890@gmail.com',
   domainUrl: 'https://atrivedi.online/',
   links: {
     linkedin: 'https://www.linkedin.com/in/ayush-trivedi-in/',
