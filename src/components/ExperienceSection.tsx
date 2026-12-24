@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { roles } from '../data/portfolio';
 import { formatInlineMetadata } from '../utils/portfolioLogic';
+import { KineticReveal } from './MotionChoreography';
 
 export function ExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -28,53 +29,62 @@ export function ExperienceSection() {
       className="border-y border-[var(--line)] bg-[var(--surface)] py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1200px] px-6 md:px-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-[var(--line)] pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs font-semibold text-[var(--coral)]">
               Career Timeline
             </p>
-            <h2 className="mt-2 font-display text-[clamp(2rem,4vw,3.1rem)] font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
-              Production experience.
-            </h2>
+            <KineticReveal>
+              <h2 className="mt-2 font-display text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-[1.03] tracking-[-0.03em] text-[var(--ink)]">
+                Production experience.
+              </h2>
+            </KineticReveal>
           </div>
 
           <button
             type="button"
             onClick={() => setOpenIds(allExpanded ? [] : roles.map((r) => r.id))}
-            className="self-start sm:self-auto rounded-lg border border-[var(--line)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--coral)] hover:text-[var(--coral)]"
+            className="self-start sm:self-auto border border-[var(--line)] bg-[var(--canvas)] px-4 py-2 text-xs font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--coral)] hover:bg-[var(--coral)] hover:text-white"
           >
             {allExpanded ? 'Collapse all' : 'Expand all'}
           </button>
         </div>
 
-        <div className="relative mt-12 pl-7 md:pl-10">
-          {/* Scroll-linked animated vertical career rail */}
+        {/* Open Monograph Timeline with rotated diamond milestones */}
+        <div className="relative mt-6 pl-8 md:pl-12">
           <div
             aria-hidden="true"
-            className="absolute left-2 top-2 bottom-2 w-[3px] rounded-full bg-[var(--surface-alt)]"
+            className="absolute left-[7px] top-0 bottom-0 w-[2px] bg-[var(--line)]"
           >
             <motion.div
               style={{ scaleY: railScaleY }}
-              className="h-full w-full origin-top rounded-full bg-[linear-gradient(180deg,#FF4D2E_0%,#F59E0B_35%,#D91B5C_70%,#059669_100%)]"
+              className="h-full w-full origin-top bg-[linear-gradient(180deg,#FF4D2E_0%,#F59E0B_36%,#D91B5C_72%,#E36647_100%)]"
             />
           </div>
 
-          <div className="space-y-4">
+          <div className="divide-y divide-[var(--line)] border-b border-[var(--line)]">
             {roles.map((role, index) => {
               const isOpen = openIds.includes(role.id);
               return (
-                <div
-                  key={role.id}
-                  className="relative overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--canvas)] transition-colors hover:border-[var(--coral)]/45"
-                >
+                <div key={role.id} className="relative">
+                  {/* Architectural diamond milestone node */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-[32px] top-8 h-3 w-3 rotate-45 border transition-colors md:-left-[48px] ${
+                      isOpen || role.current
+                        ? 'border-[var(--coral)] bg-[var(--coral)]'
+                        : 'border-[var(--ink-muted)]/40 bg-[var(--surface)]'
+                    }`}
+                  />
+
                   <button
                     type="button"
                     onClick={() => toggleRole(role.id)}
                     aria-expanded={isOpen}
-                    className="grid w-full grid-cols-1 gap-3 p-5 text-left md:grid-cols-12 md:items-center md:gap-5 md:p-6"
+                    className="group grid w-full grid-cols-1 gap-3 py-7 text-left transition-colors md:grid-cols-12 md:items-center md:gap-6"
                   >
                     <div className="md:col-span-3">
-                      <p className="font-mono text-xs font-semibold text-[var(--ink-muted)] tabular-nums">
+                      <p className="font-mono text-xs font-bold text-[var(--ink)] tabular-nums">
                         {role.period}
                       </p>
                       <p className="mt-1 text-xs font-medium text-[var(--ink-muted)]">
@@ -87,7 +97,7 @@ export function ExperienceSection() {
                     </div>
 
                     <div className="md:col-span-4">
-                      <h3 className="font-display text-xl font-bold tracking-tight text-[var(--ink)]">
+                      <h3 className="font-display text-2xl font-extrabold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--coral)]">
                         {role.company}
                       </h3>
                       <p className="mt-0.5 text-sm font-semibold text-[var(--crimson)]">
@@ -103,10 +113,10 @@ export function ExperienceSection() {
 
                     <div className="flex items-center justify-end md:col-span-1">
                       <span
-                        className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-all duration-200 ${
+                        className={`inline-flex h-9 w-9 items-center justify-center border transition-all duration-200 ${
                           isOpen
                             ? 'border-[var(--coral)] bg-[var(--coral)] text-white rotate-180'
-                            : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]'
+                            : 'border-[var(--line)] bg-[var(--canvas)] text-[var(--ink)] group-hover:border-[var(--coral)]'
                         }`}
                       >
                         <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -121,11 +131,11 @@ export function ExperienceSection() {
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden border-t border-[var(--line)] bg-[var(--surface)]"
+                        className="overflow-hidden"
                       >
-                        <div className="grid grid-cols-1 gap-6 p-5 md:grid-cols-12 md:p-6">
+                        <div className="mb-7 grid grid-cols-1 gap-6 border-l-[3px] border-[var(--coral)] bg-[var(--canvas)] p-6 md:grid-cols-12">
                           <div className="md:col-span-3">
-                            <span className="font-mono text-[11px] font-medium text-[var(--ink-muted)] tabular-nums">
+                            <span className="font-mono text-[11px] font-semibold text-[var(--coral)] tabular-nums">
                               0{index + 1}. Focus areas
                             </span>
                             <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--ink)]">
@@ -141,7 +151,7 @@ export function ExperienceSection() {
                               >
                                 <span
                                   aria-hidden="true"
-                                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--coral)]"
+                                  className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-[var(--coral)]"
                                 />
                                 <span>{bullet}</span>
                               </li>

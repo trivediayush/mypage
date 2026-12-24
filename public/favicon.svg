@@ -1,56 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="bg-sunset" x1="4" y1="2" x2="60" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF5A2A" />
-      <stop offset="52%" stop-color="#D91B5C" />
-      <stop offset="100%" stop-color="#6B0F39" />
+    <linearGradient id="bm-rim" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE4B8" />
+      <stop offset="35%" stop-color="#FF5A36" />
+      <stop offset="72%" stop-color="#D91B5C" />
+      <stop offset="100%" stop-color="#F59E0B" />
     </linearGradient>
-    <radialGradient id="glow-amber" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(52 10) rotate(135) scale(34 30)">
-      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.72" />
-      <stop offset="55%" stop-color="#FF4D2E" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#FF4D2E" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="glow-emerald" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(51.8 43.2) scale(11)">
-      <stop offset="0%" stop-color="#34D399" stop-opacity="0.55" />
-      <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="ribbon-sheen" x1="0" y1="48" x2="64" y2="16" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
-      <stop offset="50%" stop-color="#FDE68A" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    <linearGradient id="bm-core" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D1522" />
+      <stop offset="100%" stop-color="#170C12" />
     </linearGradient>
-    <clipPath id="tile-clip">
-      <rect x="2" y="2" width="60" height="60" rx="16" />
-    </clipPath>
+    <linearGradient id="bm-facet-a" x1="14" y1="12" x2="50" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE6BF" />
+      <stop offset="100%" stop-color="#FF6238" />
+    </linearGradient>
+    <linearGradient id="bm-facet-b" x1="12" y1="28" x2="42" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5436" />
+      <stop offset="100%" stop-color="#C81A58" />
+    </linearGradient>
+    <linearGradient id="bm-facet-c" x1="30" y1="20" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#FF4D2E" />
+    </linearGradient>
   </defs>
 
-  <!-- Vibrant zero-blue squircle base -->
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg-sunset)" />
-
-  <g clip-path="url(#tile-clip)">
-    <!-- Subtle angled silk ribbon matching the portfolio hero -->
-    <path d="M-8 44 L72 16 L72 30 L-8 58 Z" fill="url(#ribbon-sheen)" />
-    <!-- Warm amber corner highlight -->
-    <rect x="2" y="2" width="60" height="60" fill="url(#glow-amber)" />
-    <!-- Subtle emerald aura around the live-status dot -->
-    <circle cx="51.8" cy="43.2" r="11" fill="url(#glow-emerald)" />
-  </g>
-
-  <!-- Inner specular rim -->
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.5" />
-
-  <!-- Bold geometric "A" (ship/deploy chevron silhouette) -->
-  <path
-    fill="#FFFFFF"
-    fill-rule="evenodd"
-    clip-rule="evenodd"
-    d="M19.8 16.5H26L34.6 46.8H27.7L25.8 39.8H19.4L17.5 46.8H10.6L19.8 16.5ZM22.6 25.4L20.7 33.8H24.5L22.6 25.4Z"
+  <!-- Machined chamfered hexagonal outer frame (zero black, zero blue, zero green) -->
+  <polygon
+    points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5"
+    fill="url(#bm-rim)"
+  />
+  <polygon
+    points="32,6.2 54.2,19.1 54.2,44.9 32,57.8 9.8,44.9 9.8,19.1"
+    fill="url(#bm-core)"
   />
 
-  <!-- Bold geometric "T" -->
-  <rect x="33.5" y="16.5" width="19.4" height="6.8" rx="3.4" fill="#FFFFFF" />
-  <rect x="39.8" y="21.5" width="6.8" height="25.3" rx="3.4" fill="#FFFFFF" />
+  <!-- Subtle architectural inner orbit guide -->
+  <polygon
+    points="32,10.5 50.5,21.2 50.5,42.8 32,53.5 13.5,42.8 13.5,21.2"
+    stroke="#FFE4B8"
+    stroke-opacity="0.22"
+    stroke-width="1"
+    fill="none"
+  />
 
-  <!-- Signature Emerald "systems up" dot forming AT. (atrivedi.online) -->
-  <circle cx="51.8" cy="43" r="4.3" fill="#34D399" stroke="#FFFFFF" stroke-width="1.4" />
+  <!-- Interlocking 3-ribbon orchestration prism (abstract geometry, zero letters) -->
+  <!-- Top-left to apex routing ribbon -->
+  <polygon
+    points="32,14 45.5,22 39.5,25.5 32,21.1 19,28.6 19,35.2 13.5,32 13.5,24.7"
+    fill="url(#bm-facet-a)"
+  />
+  <!-- Bottom-left stabilization ribbon -->
+  <polygon
+    points="13.5,32 19,35.2 32,42.7 32,49.8 13.5,39.1"
+    fill="url(#bm-facet-b)"
+  />
+  <!-- Right delivery vector ribbon -->
+  <polygon
+    points="45.5,22 50.5,24.9 50.5,39.1 32,49.8 32,42.7 45,35.2 45,28.6 39.5,25.5"
+    fill="url(#bm-facet-c)"
+  />
+
+  <!-- Precision hollow diamond core aperture -->
+  <polygon
+    points="32,24.2 39,32 32,39.8 25,32"
+    fill="#170C12"
+    stroke="#FFE4B8"
+    stroke-opacity="0.9"
+    stroke-width="1.4"
+  />
+  <!-- Warm beacon apex core -->
+  <polygon
+    points="32,28.2 35.4,32 32,35.8 28.6,32"
+    fill="#FFE4B8"
+  />
 </svg>

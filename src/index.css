@@ -64,6 +64,10 @@
     text-wrap: balance;
   }
 
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
   ::selection {
     background-color: rgba(255, 77, 46, 0.22);
     color: var(--ink);
@@ -154,10 +158,177 @@
   animation: flow-dash 1.2s linear infinite;
 }
 
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 42s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-brand {
+  animation: orbit-spin 18s linear infinite;
+  will-change: transform;
+}
+
+/* Crisp architectural blueprint card (zero 3D tilt, zero glassmorphism, zero sheen) */
+.blueprint-card {
+  position: relative;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+  box-shadow: 3px 3px 0 0 rgba(23, 18, 22, 0.06);
+}
+
+.dark .blueprint-card {
+  box-shadow: 3px 3px 0 0 rgba(255, 198, 112, 0.09);
+}
+
+.blueprint-card:hover {
+  transform: translate3d(-2px, -2px, 0);
+  box-shadow: 6px 6px 0 0 rgba(255, 77, 46, 0.22);
+}
+
+.dark .blueprint-card:hover {
+  box-shadow: 6px 6px 0 0 rgba(255, 198, 112, 0.24);
+}
+
+.blueprint-card-accent {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: linear-gradient(90deg, #FF4D2E 0%, #F59E0B 52%, #D91B5C 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.blueprint-card:hover > .blueprint-card-accent,
+.blueprint-card:focus-within > .blueprint-card-accent {
+  transform: scaleX(1);
+}
+
+/* Solid opaque warm plum architectural cards (zero glassmorphism) */
+.warm-plum-card {
+  box-shadow: 4px 4px 0 0 rgba(255, 198, 112, 0.14);
+}
+
+.warm-plum-card:hover {
+  box-shadow: 7px 7px 0 0 rgba(255, 110, 64, 0.34);
+}
+
+/* Warm ambient architectural hairline divider */
+.warm-horizon-hairline {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 77, 46, 0.45) 22%,
+    rgba(245, 158, 11, 0.55) 50%,
+    rgba(217, 27, 92, 0.45) 78%,
+    transparent 100%
+  );
+}
+
+/* Futuristic chamfered architectural bezels (sharp precision corners, zero glass, zero tilt) */
+.chamfer-panel {
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+
+.chamfer-tr {
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+}
+
+.chamfer-br {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+}
+
+.chamfer-sm {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+/* Exposed razor-sharp 1px diagonal-cut frame using solid outer background */
+.chamfer-frame {
+  padding: 1px;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  background: var(--line);
+  transition: background-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chamfer-frame:hover {
+  background: rgba(255, 77, 46, 0.65);
+}
+
+.chamfer-frame-dark {
+  padding: 1px;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  background: rgba(255, 201, 120, 0.28);
+  transition: background-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chamfer-frame-dark:hover {
+  background: rgba(255, 118, 72, 0.72);
+}
+
+/* Architectural outlined display ghost numerals */
+.ghost-numeral {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(23, 18, 22, 0.16);
+}
+
+.dark .ghost-numeral {
+  -webkit-text-stroke: 1.25px rgba(250, 245, 242, 0.18);
+}
+
+.ghost-numeral-warm {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(255, 201, 120, 0.32);
+}
+
+/* Solid architectural drop-shadow via wrapper filter so chamfered corners cast crisp offset shadows */
+.chamfer-shadow {
+  filter: drop-shadow(5px 5px 0px rgba(23, 18, 22, 0.08));
+  transition: filter 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .chamfer-shadow {
+  filter: drop-shadow(5px 5px 0px rgba(255, 201, 120, 0.12));
+}
+
+.chamfer-shadow:hover {
+  transform: translate3d(-2px, -2px, 0);
+  filter: drop-shadow(7px 7px 0px rgba(255, 77, 46, 0.28));
+}
+
+.chamfer-shadow-warm {
+  filter: drop-shadow(5px 5px 0px rgba(255, 201, 120, 0.16));
+  transition: filter 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chamfer-shadow-warm:hover {
+  transform: translate3d(-2px, -2px, 0);
+  filter: drop-shadow(7px 7px 0px rgba(255, 110, 64, 0.38));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stripe-mesh-ribbon,
   .animate-marquee,
-  .animate-flow-dash {
+  .animate-flow-dash,
+  .animate-orbit-slow,
+  .animate-orbit-brand {
     animation: none;
+  }
+
+  .blueprint-card,
+  .blueprint-card-accent,
+  .chamfer-shadow,
+  .chamfer-shadow-warm {
+    transform: none !important;
+    transition: none;
   }
 }

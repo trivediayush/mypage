@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Check, Copy, Mail, Phone, Send } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, Send } from 'lucide-react';
 import { profile, serviceScopes } from '../data/portfolio';
 import {
   buildMailtoUrl,
@@ -8,6 +8,9 @@ import {
   validateContactDraft,
   type ContactDraft,
 } from '../utils/portfolioLogic';
+import { SectionMeshCanvas } from './three/SectionMeshCanvas';
+import { ViewportWebGLGate } from './three/ViewportWebGLGate';
+import { KineticReveal, MagneticFrame } from './MotionChoreography';
 
 interface ContactSectionProps {
   prefilledScope: string;
@@ -76,7 +79,12 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
       id="contact"
       className="relative overflow-hidden bg-gradient-to-br from-[#FF4D2E] via-[#E11D62] to-[#9F1239] py-24 text-white md:py-32 stripe-angle-top"
     >
-      <div className="mx-auto max-w-[1200px] px-6 md:px-10">
+      {/* Live 3D GLSL flowing warm coral-crimson-amber silk field */}
+      <ViewportWebGLGate className="pointer-events-none absolute inset-0 z-0">
+        <SectionMeshCanvas mode="contact" className="opacity-95" />
+      </ViewportWebGLGate>
+
+      <div className="relative z-10 mx-auto max-w-[1200px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -89,9 +97,11 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
               <p className="font-mono text-xs font-semibold text-white/85">
                 Get in touch · atrivedi.online
               </p>
-              <h2 className="mt-3 font-display text-[clamp(2.25rem,4.5vw,3.6rem)] font-extrabold leading-[1.0] tracking-[-0.03em] text-white">
-                Open to roles &amp; reviews.
-              </h2>
+              <KineticReveal>
+                <h2 className="mt-3 font-display text-[clamp(2.25rem,4.5vw,3.6rem)] font-extrabold leading-[1.0] tracking-[-0.03em] text-white">
+                  Open to roles &amp; reviews.
+                </h2>
+              </KineticReveal>
               <p className="mt-5 max-w-[38ch] text-base leading-relaxed text-white/90">
                 Available for DevOps and Platform Engineering roles, infrastructure reviews, and focused delivery automation work.
               </p>
@@ -110,7 +120,7 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#161114] px-3 py-1.5 text-xs font-semibold text-white transition-transform hover:scale-[1.03]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#24141D] px-3 py-1.5 text-xs font-semibold text-white transition-transform hover:scale-[1.03]"
                 >
                   {copiedEmail ? (
                     <>
@@ -125,14 +135,6 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
                   )}
                 </button>
               </div>
-
-              <a
-                href={`tel:${profile.telHref}`}
-                className="inline-flex items-center gap-2 font-mono text-sm font-semibold text-white/95 hover:underline tabular-nums"
-              >
-                <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {profile.tel}
-              </a>
 
               <div className="flex flex-wrap items-center gap-5 border-t border-white/25 pt-4 text-sm font-semibold text-white">
                 <a
@@ -171,8 +173,11 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl bg-[#161114] p-6 text-white shadow-2xl md:p-8 lg:col-span-7"
+            className="lg:col-span-7"
           >
+            <div className="chamfer-shadow-warm">
+              <div className="chamfer-frame-dark">
+                <div className="chamfer-panel bg-[#24141D] p-6 text-white md:p-9">
             <h3 className="font-display text-2xl font-bold tracking-tight text-white">
               Send a message
             </h3>
@@ -192,7 +197,7 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
                     value={draft.name}
                     onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
                     placeholder="Priya Mehta"
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                    className="mt-1.5 w-full border-b border-white/25 bg-[#1A0F15] px-3.5 py-2.5 text-sm text-white placeholder:text-white/45 focus:border-[#FF4D2E] focus:outline-none"
                   />
                   {errors.name && (
                     <p className="mt-1 text-xs font-medium text-[#FCD34D]">{errors.name}</p>
@@ -209,7 +214,7 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
                     value={draft.email}
                     onChange={(event) => setDraft((prev) => ({ ...prev, email: event.target.value }))}
                     placeholder="priya@company.com"
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                    className="mt-1.5 w-full border-b border-white/25 bg-[#1A0F15] px-3.5 py-2.5 text-sm text-white placeholder:text-white/45 focus:border-[#FF4D2E] focus:outline-none"
                   />
                   {errors.email && (
                     <p className="mt-1 text-xs font-medium text-[#FCD34D]">{errors.email}</p>
@@ -225,7 +230,7 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
                   id="contact-scope"
                   value={draft.scope}
                   onChange={(event) => setDraft((prev) => ({ ...prev, scope: event.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#241B20] px-3.5 py-2.5 text-sm text-white focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                  className="mt-1.5 w-full border-b border-white/25 bg-[#1A0F15] px-3.5 py-2.5 text-sm text-white focus:border-[#FF4D2E] focus:outline-none"
                 >
                   {SCOPE_OPTIONS.map((option) => (
                     <option key={option} value={option}>
@@ -245,20 +250,22 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
                   value={draft.message}
                   onChange={(event) => setDraft((prev) => ({ ...prev, message: event.target.value }))}
                   placeholder="Share a quick note about your cloud setup, timeline, or role..."
-                  className="mt-1.5 w-full resize-none rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#FF4D2E] focus:outline-none focus:ring-2 focus:ring-[#FF4D2E]/35"
+                  className="mt-1.5 w-full resize-none border-b border-white/25 bg-[#1A0F15] px-3.5 py-2.5 text-sm text-white placeholder:text-white/45 focus:border-[#FF4D2E] focus:outline-none"
                 />
                 {errors.message && (
                   <p className="mt-1 text-xs font-medium text-[#FCD34D]">{errors.message}</p>
                 )}
               </div>
 
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-5 py-3 text-sm font-bold text-[#120E11] transition-all duration-150 hover:bg-[#34D399] hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <Send className="h-4 w-4" aria-hidden="true" />
-                Preview message
-              </button>
+              <MagneticFrame>
+                <button
+                  type="submit"
+                  className="chamfer-sm inline-flex items-center gap-2 bg-[#10B981] px-5 py-3 text-sm font-bold text-[#120E11] transition-all duration-150 hover:bg-[#34D399]"
+                >
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  Preview message
+                </button>
+              </MagneticFrame>
             </form>
 
             {submittedDraft && (
@@ -301,6 +308,9 @@ export function ContactSection({ prefilledScope }: ContactSectionProps) {
                 </div>
               </motion.div>
             )}
+                </div>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>
